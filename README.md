@@ -11,7 +11,9 @@ R.O.B.I., Linux sunucunuzda veya yerel ortamınızda çalışan; sesli, görsel,
 
 ## 🛡️ Güvenlik ve Yetkilendirme
 
-* **Yönetici Girişi (Auth Gate):** Web arayüzü ve API'ler parola korumalıdır. `.env` içindeki `ROBI_ADMIN_PASSWORD` doğrulanmadan sisteme girilemez ve komut verilemez.
+* **Yönetici Girişi (Auth Gate):** Web arayüzü ve API'ler parola korumalıdır. `.env` içindeki `ROBI_ADMIN_PASSWORD` doğrulanmadan sisteme girilemez ve komut verilemez. Varsayılan şifre yoktur: şifre tanımlı değilse veya 12 karakterden kısaysa giriş tamamen kapalı kalır.
+* **Oturum Başına Sohbet:** Her web paneli oturumunun kendi konuşma geçmişi vardır; cihazlar birbirinin konuşmasını göremez.
+* **Ağ:** Sunucu varsayılan olarak yalnızca `127.0.0.1` adresini dinler. Proxy IP başlıklarına yalnızca `TRUST_PROXY=1` iken güvenilir. CORS kapalıdır (`ROBI_ALLOWED_ORIGINS` ile açılır).
 * **Brute-Force Savunması:** 5 kez hatalı şifre denemesinde IP adresi 15 dakika kilitlenir.
 * **Sıfır RCE (Zero Remote Code Execution):** Doğrudan terminal (bash/shell/cmd) ve rastgele dosya okuma/yazma araçları tamamen kapatılmıştır. Sistem yalnızca parametreleri katı bir şekilde doğrulanan güvenli servisler üzerinden çalışır.
 * **Sızıntı Önleme:** Asistanın `.env`, API anahtarları veya sunucu açıklarını paylaşması engellenmiştir.
@@ -42,6 +44,42 @@ R.O.B.I., Linux sunucunuzda veya yerel ortamınızda çalışan; sesli, görsel,
 * Hassas video kesme ve birleştirme.
 * Videodan ses ayıklama (MP3).
 * Video dosya boyutunu sıkıştırma.
+
+---
+
+## 🔌 Kendi Yazılımınızdan ROBI'yi Kullanma (OpenAI Uyumlu API)
+
+ROBI, NVIDIA'nın API'siyle aynı biçimde çalışan bir uç nokta sunar. NVIDIA'ya doğrudan bağlanan bir yazılımda yalnızca adres ve anahtar değişir; NVIDIA anahtarı sadece ROBI sunucusunda kalır.
+
+1. Anahtar üretin (araç listesi boşsa uygulama yalnızca sohbet eder):
+   ```bash
+   node scripts/new-app-key.mjs benim_uygulamam
+   # veya belirli araçlara izin vererek:
+   node scripts/new-app-key.mjs benim_uygulamam get_system_status,get_morning_briefing
+   ```
+2. Çıkan satırı `.env` içindeki `ROBI_APPS` değerine ekleyin ve ROBI'yi yeniden başlatın.
+3. Yazılımınızda ayarları değiştirin:
+   ```
+   BASE_URL = https://<robi-adresi>/v1/chat/completions
+   API_KEY  = robi_...
+   MODEL    = robi
+   ```
+
+Örnek istek:
+```bash
+curl https://<robi-adresi>/v1/chat/completions \
+  -H "Authorization: Bearer robi_..." \
+  -H "Content-Type: application/json" \
+  -d '{"model":"robi","messages":[{"role":"user","content":"Merhaba ROBI"}]}'
+```
+
+Notlar:
+* API durumsuzdur: OpenAI'da olduğu gibi konuşma geçmişini her istekte `messages` içinde siz gönderirsiniz.
+* ROBI'nin güvenlik talimatı her zaman önce gelir. Sizin `system` mesajlarınız ek talimat olarak eklenir, ROBI kurallarını geçersiz kılamaz.
+* Yazılımınızın kendi `tools` tanımları dikkate alınmaz. Yalnızca o uygulamaya izin verilen ROBI araçları çalışır.
+* `stream: true` desteklenir. Yanıt, araç çağrıları bittikten sonra tek parça halinde akıtılır.
+* `GET /v1/models` uç noktası `robi` modelini döndürür.
+* Uygulama başına dakikada 30 istek sınırı vardır (`ROBI_APP_RATE_LIMIT`).
 
 ---
 
