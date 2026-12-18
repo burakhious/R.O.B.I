@@ -3,15 +3,19 @@ services:
     build: .
     container_name: robi
     restart: unless-stopped
+    # Yalnızca bu makineden erişilir (Cloudflare Tunnel / Tailscale bu adrese bağlanır).
+    # Ev ağından doğrudan erişim gerekiyorsa ROBI_BIND=0.0.0.0 verin.
     ports:
-      - "3000:3000"
+      - "${ROBI_BIND:-127.0.0.1}:3000:3000"
     env_file:
       - .env
     volumes:
       - ./media:/app/media
+      # DİKKAT: docker.sock, konteynere sunucu üzerinde root yetkisi verir. Docker araçları gerekmiyorsa kaldırın.
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - PORT=3000
+      - HOST=0.0.0.0
     networks:
       - robi-network
 
@@ -20,7 +24,7 @@ services:
     container_name: robi-n8n
     restart: unless-stopped
     ports:
-      - "5678:5678"
+      - "127.0.0.1:5678:5678"
     environment:
       - N8N_HOST=0.0.0.0
       - N8N_PORT=5678

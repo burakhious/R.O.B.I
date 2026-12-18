@@ -45,10 +45,10 @@ nano .env
 # --- 1. Temel Sunucu & Güvenlik ---
 PORT=3000
 # 🛡️ YÖNETİCİ ŞİFRENİZ (Web paneline girerken bu şifreyi yazacaksınız):
-ROBI_ADMIN_PASSWORD=robodemy2026
+ROBI_ADMIN_PASSWORD=en_az_12_karakterli_guclu_bir_sifre
 
 # LLM Beyin
-NVIDIA_API_KEY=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
+NVIDIA_API_KEY=build.nvidia.com_uzerinden_alinan_anahtar
 LLM_MODEL=nvidia/nemotron-3.5-lightning-30b-a3b
 LLM_FALLBACK_MODEL=meta/llama-3.1-nemotron-70b-instruct
 BASE_URL=https://integrate.api.nvidia.com/v1/chat/completions
